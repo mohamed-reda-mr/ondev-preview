@@ -166,27 +166,31 @@
   }
 
   /* ---------- FAQ accordion ---------- */
+  /* ---------- FAQ: every item opens and closes on its own ---------- */
   var faqList = document.getElementById('faqList');
   if (faqList) {
-    var items = faqList.querySelectorAll('.faq-item');
+    var faqItems = faqList.querySelectorAll('.faq-item');
 
-    for (var f = 0; f < items.length; f++) {
-      (function (item, index) {
+    var setFaqOpen = function (item, open) {
+      var btn = item.querySelector('.faq-q');
+      item.classList.toggle('is-closed', !open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    for (var f = 0; f < faqItems.length; f++) {
+      (function (item) {
         var button = item.querySelector('.faq-q');
         if (!button) return;
 
-        /* first answer open, the rest closed — set by JS so that with JS off
-           every answer stays visible */
-        if (index > 0) {
-          item.classList.add('is-closed');
-          button.setAttribute('aria-expanded', 'false');
-        }
+        /* all closed at first; with JS off every answer stays visible */
+        setFaqOpen(item, false);
 
-        button.addEventListener('click', function () {
-          var closed = item.classList.toggle('is-closed');
-          button.setAttribute('aria-expanded', closed ? 'false' : 'true');
+        button.addEventListener('click', function (e) {
+          e.preventDefault();
+          /* read the live state, so a double tap can never desync the icon */
+          setFaqOpen(item, button.getAttribute('aria-expanded') !== 'true');
         });
-      })(items[f], f);
+      })(faqItems[f]);
     }
   }
 
