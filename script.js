@@ -165,8 +165,7 @@
     }, { passive: true });
   }
 
-  /* ---------- FAQ accordion ---------- */
-  /* ---------- FAQ: every item opens and closes on its own ---------- */
+  /* ---------- FAQ accordion: one open at a time ---------- */
   var faqList = document.getElementById('faqList');
   if (faqList) {
     var faqItems = faqList.querySelectorAll('.faq-item');
@@ -177,21 +176,34 @@
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
 
-    for (var f = 0; f < faqItems.length; f++) {
-      (function (item) {
-        var button = item.querySelector('.faq-q');
-        if (!button) return;
+    var closeFaq = function (except) {
+      for (var f = 0; f < faqItems.length; f++) {
+        if (faqItems[f] !== except) setFaqOpen(faqItems[f], false);
+      }
+    };
 
-        /* all closed at first; with JS off every answer stays visible */
+    /* all closed at first; with JS off every answer stays visible */
+    closeFaq(null);
+
+    /* one delegated handler for the whole list: a single tap can only ever run
+       this once, so nothing can toggle twice or touch a sibling item */
+    faqList.addEventListener('click', function (e) {
+      var target = e.target;
+      var button = target && target.closest ? target.closest('.faq-q') : null;
+      if (!button || !faqList.contains(button)) return;
+      e.preventDefault();
+
+      var item = button.closest('.faq-item');
+      if (!item) return;
+
+      /* read the live state, so the indicator can never desync */
+      if (button.getAttribute('aria-expanded') === 'true') {
         setFaqOpen(item, false);
-
-        button.addEventListener('click', function (e) {
-          e.preventDefault();
-          /* read the live state, so a double tap can never desync the icon */
-          setFaqOpen(item, button.getAttribute('aria-expanded') !== 'true');
-        });
-      })(faqItems[f]);
-    }
+      } else {
+        closeFaq(item);
+        setFaqOpen(item, true);
+      }
+    });
   }
 
   /* ---------- copy email ---------- */
